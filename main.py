@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from modelos.clientes import Cliente, ClienteCrear, ClienteEditar
-from modelos.facturas import Factura, FacturaCrear
-from modelos.transacciones import Transacciones, TransaccionesCrear
+from modelos.facturas import Factura, FacturaCrear, FacturaEditar
+from modelos.transacciones import Transacciones, TransaccionesCrear, TransaccionesEditar
 
 app = FastAPI()
 
@@ -47,7 +47,16 @@ async def editar_cliente(Cliente_id: int, datos_cliente: ClienteEditar):
             return Cliente_val
     raise HTTPException(status_code=400, detail=f"El cliente con id {Cliente_id}, no existe")
 
+# endpoint eliminar cliente
+@app.delete("/clientes/{Cliente_id}", response_model=Cliente)
+async def eliminar_cliente(Cliente_id: int):
+    for i, obj_cliente in enumerate(lista_Clientes):
+        if obj_cliente.id == Cliente_id:
+            del lista_Clientes[i]
+            return obj_cliente
+    raise HTTPException(status_code=400, detail=f"El cliente con id {Cliente_id}, no existe")
 
+#|||||||||||||||||||||||||||||||||||||||||
 # end point para listar todas las facturas 
 @app.get("/", response_model=list[Factura])
 def Listar_Facturas():

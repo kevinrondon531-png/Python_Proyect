@@ -10,6 +10,8 @@ class TransaccionesBase(BaseModel):
 class TransaccionesCrear(TransaccionesBase):
     pass
 
+class TransaccionesEditar(TransaccionesBase):
+    pass
 
 class Transacciones(TransaccionesBase):
     id: int | None = None
