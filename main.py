@@ -1,25 +1,20 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from modelos.clientes import Cliente, ClienteCrear
 
 app = FastAPI()
 
 lista_Clientes:list[Cliente] = []  
 
 
-#crear el modelo clientes(id, nombre, email, descripcion)
-class Cliente(BaseModel): 
-    id: int
-    nombre: str
-    email: str
-    descripcion: str
+
      
 # end point para listar todos los clientes 
-@app.get("/")
+@app.get("/", response_model=list[Cliente])
 def Listar_Clientes():
     return lista_Clientes
 
 # end point para obtener un solo cliente de la lista 
-@app.get("/clientes/{cliente_id}")
+@app.get("/clientes/{cliente_id}", response_model=Cliente)
 def Crear_Clientes(cliente_id: int):
     #recorrer la lista
     for i, obj_cliente in enumerate(lista_Clientes):
@@ -27,7 +22,8 @@ def Crear_Clientes(cliente_id: int):
             return obj_cliente
           
 #end point para listar un solo cliente de la lista
-@app.post("/clientes")
-def Crear_Cliente(datos_cliente: Cliente):
-    lista_Clientes.append(datos_cliente)
-    return datos_cliente
+@app.post("/clientes", response_model=Cliente)
+def Crear_Cliente(datos_cliente: ClienteCrear):
+    Cliente_val = Cliente.model_validate(datos_cliente.model_dump())
+    lista_Clientes.append(Cliente_val)
+    return Cliente_val 
