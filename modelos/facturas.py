@@ -14,7 +14,16 @@ class FacturaBase(BaseModel):
     @property
     def vr_total(self) -> float:
         #calcular(cantidad * vr_unitario)
-        return 222
+        #consultaree el id de la factura
+        factura_id_actual = getattr(self, 'id', None)
+        total_factura = 0.0
+        if not factura_id_actual or not self.transacciones:
+            return 0.0
+        #recorrer la lista de transacciones, segun la factura_id
+        for transaccion in self.transacciones:
+            if transaccion.id_factura == factura_id_actual:
+                total_factura += transaccion.vr_unitario * transaccion.cantidad       
+        return total_factura
     
 class FacturaCrear(FacturaBase):
     pass

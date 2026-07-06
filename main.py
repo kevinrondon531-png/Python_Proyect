@@ -93,6 +93,7 @@ async def Crear_Factura(Cliente_id: int, datos_factura: FacturaCrear):
     factura_val.cliente = cliente_encontrado
     #id de la factura
     factura_val.id = len(lista_facturas) + 1
+    lista_facturas.append(factura_val) 
     return factura_val
 
 # end point para listar todas las transacciones 
@@ -102,18 +103,35 @@ async def Listar_Clientes():
  
 #||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 ## end point para listar todos los transacciones de un cliente en especifico
-@app.get("/transacciones/{transacciones_id}/", response_model=list[Transacciones])
+@app.get("/transacciones/cliente/{cliente_id}", response_model=list[Transacciones])
+async def Listar_Transacciones_Cliente():
+    return lista_transacciones
+
+@app.get("/transacciones", response_model=list[Transacciones])
 async def Listar_Transacciones(transacciones_id: int):
     for i, obj_transacciones in enumerate(lista_transacciones):
         if obj_transacciones.id == transacciones_id:
             return  obj_transacciones
  
 #end point para listar una sola transaccion de un cliente en especifico
-@app.post("/transacciones/{transacciones_id}", response_model=Transacciones)
-async def transacciones_Cliente (datos_transacciones: Transacciones):
-    Transacciones_val = Transacciones.model_validate(datos_transacciones.model_dump())
-    lista_transacciones.append(Transacciones_val)
-    return Transacciones_val
+@app.post("/transacciones/{factura_id}", response_model=Transacciones)
+async def Crear_Transacciones(factura_id: int, datos_transacciones: TransaccionesCrear):
+    #buscar la factura
+    factura_encontrada = None
+    for factura in lista_facturas:
+        if factura.id == factura_id:
+            factura_encontrada = factura
+    #no existe la factura
+    if not factura_encontrada:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"La factura con id {factura_id}, no existe")
 
 
 
+    #validar datos de la transaccion
+    transaccion_val = Transacciones.model_validate(datos_transacciones.model_dump())
+    transaccion_val.id_factura = factura_id 
+    factura_encontrada.transacciones.append(transaccion_val)
+    #asignar el id de la factura a la transaccion
+    #id de la factura
+    transaccion_val.id = len(lista_transacciones) + 1
+    return transaccion_val
