@@ -1,10 +1,11 @@
 from fastapi import APIRouter, HTTPException, status
 from modelos.clientes import Cliente, ClienteCrear, ClienteEditar
+from listas import lista_Clientes
 
 
 
 rutas_clientes = APIRouter() 
-lista_Clientes:list[Cliente] = []
+#lista_Clientes:list[Cliente] = []
 
 # end point para listar todos los clientes 
 @rutas_clientes.get("/clientes", response_model=list[Cliente])
