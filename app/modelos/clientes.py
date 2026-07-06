@@ -16,5 +16,4 @@ class ClienteEditar(ClienteBase):
 
 
 class Cliente(ClienteBase):
-    id: int | None = None
-
+    id: int | None = None 
