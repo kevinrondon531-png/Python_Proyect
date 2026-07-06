@@ -1,19 +1,21 @@
 from pydantic import BaseModel
+from sqlmodel import SQLModel, Field, Relationship
 
 
 #crear el modelo clientes(id, nombre, email, descripcion)
-class ClienteBase(BaseModel): 
-    nombre: str
+class ClienteBase(SQLModel): 
+    nombre: str = Field(default=None)
     email: str
-    descripcion: str
+    descripcion: str | None = Field(default=None)
 
 
 class ClienteCrear(ClienteBase):
     pass
 
+
 class ClienteEditar(ClienteBase):
     pass
 
 
-class Cliente(ClienteBase):
-    id: int | None = None 
+class Cliente(ClienteBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
