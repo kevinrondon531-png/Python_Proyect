@@ -2,60 +2,20 @@ from fastapi import FastAPI, HTTPException, status
 from modelos.clientes import Cliente, ClienteCrear, ClienteEditar
 from modelos.facturas import Factura, FacturaCrear, FacturaEditar
 from modelos.transacciones import Transacciones, TransaccionesCrear, TransaccionesEditar
- 
+from enrutadores import clientes
+
 app = FastAPI()
- 
+
+
 lista_Clientes:list[Cliente] = []  
 lista_facturas:list[Factura] = []
 lista_transacciones:list[Transacciones] = []
  
- 
+#incluir ruta de clientes
+app.include_router(clientes.rutas_clientes, tags=["Clientes"])
  
      
-# end point para listar todos los clientes 
-@app.get("/clientes", response_model=list[Cliente])
-async def Crear_Clientes():
-    return lista_Clientes
- 
-# end point para obtener un solo cliente de la lista 
-@app.get("/clientes/{cliente_id}", response_model=Cliente)
-async def listar_Cliente(cliente_id: int):
-    #recorrer la lista
-    for i, obj_cliente in enumerate(lista_Clientes):
-        if obj_cliente.id == cliente_id:
-            return obj_cliente
-    raise HTTPException(status_code=404, detail=f"El cliente con id {cliente_id}, no existe")
-          
-#end point para listar un solo cliente de la lista
-@app.post("/clientes", response_model=Cliente)
-async  def Crear_Cliente(datos_cliente: ClienteCrear):
-    Cliente_val = Cliente.model_validate(datos_cliente.model_dump())
-    #generar el id
-    id_cliente = len(lista_Clientes)+1
-    Cliente_val.id = id_cliente
-    lista_Clientes.append(Cliente_val)
-    return Cliente_val
- 
-# end point para editar un cliente y agregar a la lista
-@app.patch("/clientes/{cliente_id}", response_model=Cliente)
-async def editar_cliente(cliente_id: int, datos_cliente: ClienteEditar):
-    for i, obj_cliente in enumerate(lista_Clientes):
-        if obj_cliente.id == cliente_id:
-            #validar cliente
-            Cliente_val = Cliente.model_validate(datos_cliente.model_dump())
-            Cliente_val.id = cliente_id
-            lista_Clientes[i] = Cliente_val
-            return Cliente_val
-    raise HTTPException(status_code=400, detail=f"El cliente con id {cliente_id}, no existe")
- 
-# endpoint eliminar cliente
-@app.delete("/clientes/{cliente_id}", response_model=Cliente)
-async def eliminar_cliente(cliente_id: int):
-    for i, obj_cliente in enumerate(lista_Clientes):
-        if obj_cliente.id == cliente_id:
-            del lista_Clientes[i]
-            return obj_cliente
-    raise HTTPException(status_code=400, detail=f"El cliente con id {cliente_id}, no existe")
+
  
  
 #|||||||||||||||||||||||||||||||||||||||||
@@ -132,6 +92,8 @@ async def Crear_Transacciones(factura_id: int, datos_transacciones: Transaccione
     transaccion_val.id_factura = factura_id 
     factura_encontrada.transacciones.append(transaccion_val)
     #asignar el id de la factura a la transaccion
-    #id de la factura
+    #id de la transaccion
     transaccion_val.id = len(lista_transacciones) + 1
+    #falta agregar la transaccion a la lista de transacciones
+    lista_transacciones.append(transaccion_val)
     return transaccion_val

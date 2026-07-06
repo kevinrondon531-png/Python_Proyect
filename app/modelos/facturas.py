@@ -1,6 +1,6 @@
 from pydantic import BaseModel, computed_field
-from .transacciones import Transacciones
-from .clientes import Cliente
+from modelos.transacciones import Transacciones
+from modelos.clientes import Cliente
 from datetime import datetime
 
 
